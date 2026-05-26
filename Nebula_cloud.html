@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Documentation technique complète du projet Nébula Cloud, un cloud privé basé sur OpenStack MicroStack. Guide d'installation, configuration réseau, déploiement de services IaaS/PaaS/SaaS, et utilisation de la CLI personnalisée.">
+<meta name="keywords" content="Nébula Cloud, documentation technique, cloud privé, OpenStack MicroStack, IaaS, PaaS, SaaS, infrastructure cloud, déploiement cloud, guide technique, iai cloud, CLI nebcloud, Groupe A.I.L, IAI cloud project, cloud privé OpenStack, tutoriel cloud, architecture cloud, réseau cloud, services cloud, automatisation cloud">
+<meta name="author" content="Groupe A.I.L">
+<meta name="generator" content="Groupe A.I.L">
+<meta name="robots" content="index, follow">
+<meta name="language" content="French">
+<meta name="revised" content="2024-06-01">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="Nébula Cloud — Documentation Technique">
+<title>Nébula Cloud — Documentation Technique</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #0f1420;
+    --surface2: #141928;
+    --border: #1e2740;
+    --border2: #2a3550;
+    --accent: #4f8ef7;
+    --accent2: #7eb8ff;
+    --accent3: #a78bfa;
+    --green: #34d399;
+    --orange: #fb923c;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── SIDEBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 2rem;
+  }
+
+  .nav-logo {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .nav-logo-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .nav-logo-sub {
+    font-size: 0.72rem;
+    color: var(--text3);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .nav-section-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0.8rem 1.5rem 0.3rem;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.35rem 1.5rem;
+    font-size: 0.82rem;
+    color: var(--text2);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  nav a:hover, nav a.active {
+    color: var(--accent2);
+    border-left-color: var(--accent);
+    background: rgba(79,142,247,0.06);
+  }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: 260px;
+    padding: 0;
+    max-width: 900px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 4rem 3.5rem 3rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,142,247,0.05) 0%, transparent 60%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.75rem;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid rgba(79,142,247,0.3);
+    border-radius: 2px;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 span { color: var(--accent2); }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--text2);
+    max-width: 560px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  .meta-item span {
+    color: var(--text2);
+    display: block;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+
+  /* ── CONTENT SECTIONS ── */
+  .section {
+    padding: 3rem 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin: 1.8rem 0 0.7rem;
+  }
+
+  h4 {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 1.2rem 0 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  p { margin-bottom: 0.9rem; color: var(--text2); }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 1.1rem 1.4rem;
+    overflow-x: auto;
+    margin: 1rem 0 1.2rem;
+    position: relative;
+  }
+
+  pre code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: #a8d8ff;
+    line-height: 1.7;
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82em;
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.2);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    color: var(--accent2);
+  }
+
+  pre code { background: none; border: none; padding: 0; font-size: 0.8rem; }
+
+  .pre-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(79,142,247,0.06);
+    padding: 1rem 1.3rem;
+    margin: 1.2rem 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .callout.warn { border-left-color: var(--orange); background: rgba(251,146,60,0.06); }
+  .callout.success { border-left-color: var(--green); background: rgba(52,211,153,0.06); }
+  .callout.danger { border-left-color: var(--red); background: rgba(248,113,113,0.06); }
+
+  .callout p { margin: 0; font-size: 0.88rem; }
+  .callout strong { color: var(--text); }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.4rem;
+    font-size: 0.85rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 0.6rem 1rem;
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  td {
+    padding: 0.6rem 1rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  td code { font-size: 0.77rem; }
+
+  /* ── BADGE / TAG ── */
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .tag-blue { background: rgba(79,142,247,0.15); color: var(--accent2); border: 1px solid rgba(79,142,247,0.25); }
+  .tag-green { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+  .tag-orange { background: rgba(251,146,60,0.12); color: var(--orange); border: 1px solid rgba(251,146,60,0.25); }
+  .tag-purple { background: rgba(167,139,250,0.12); color: var(--accent3); border: 1px solid rgba(167,139,250,0.25); }
+  .tag-red { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+
+  /* ── STEP LIST ── */
+  .steps { list-style: none; padding: 0; }
+  .steps li {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    background: rgba(79,142,247,0.15);
+    border: 1px solid rgba(79,142,247,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .step-content p { margin: 0; font-size: 0.88rem; }
+  .step-content strong { color: var(--text); }
+
+  /* ── COMMAND TABLE ── */
+  .cmd-table { width: 100%; margin: 1rem 0; }
+  .cmd-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-row:last-child { border-bottom: none; }
+  .cmd-name {
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    min-width: 280px;
+    padding-top: 2px;
+  }
+  .cmd-desc { font-size: 0.85rem; color: var(--text2); }
+  .cmd-status { flex-shrink: 0; }
+
+  /* ── NETWORK DIAGRAM ── */
+  .diagram-container {
+    background: var(--code-bg);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  /* ── TOOLS GRID ── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0;
+  }
+
+  .tool-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem 1rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text2);
+  }
+
+  .tool-card strong {
+    display: block;
+    color: var(--text);
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .tool-card .tool-ver {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text3);
+  }
+
+  /* ── TOC marker ── */
+  .toc-marker {
+    display: block;
+    height: 0;
+    visibility: hidden;
+    margin-top: -80px;
+    padding-top: 80px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ SIDEBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-title">Nébula Cloud</div>
+    <div class="nav-logo-sub">Documentation Technique v1.0</div>
+  </div>
+
+  <div class="nav-section-label">Introduction</div>
+  <a href="#overview">Vue d'ensemble</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#materiel">Configuration matérielle</a>
+  <a href="#outils">Outils & Technologies</a>
+
+  <div class="nav-section-label">Infrastructure</div>
+  <a href="#openstack">Installation OpenStack</a>
+  <a href="#reseau">Configuration réseau</a>
+  <a href="#iaas">IaaS — VM cliente</a>
+
+  <div class="nav-section-label">Services</div>
+  <a href="#paas">PaaS — Environnement</a>
+  <a href="#saas">SaaS — Déploiement</a>
+
+  <div class="nav-section-label">Automatisation</div>
+  <a href="#yaml">Format YAML</a>
+  <a href="#cli">CLI nebcloud</a>
+  <a href="#scripts">Scripts Bash</a>
+
+  <div class="nav-section-label">Perspectives</div>
+  <a href="#limites">Limites & Sécurité</a>
+  <a href="#avenir">Évolutions futures</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">RAPPORT TECHNIQUE — CLOUD PRIVE</div>
+    <h1>Nébula <span>Cloud</span></h1>
+    <p class="hero-desc">
+      Conception et déploiement d'une infrastructure cloud privée complète intégrant
+      les trois couches de service IaaS, PaaS et SaaS, orchestrée via OpenStack MicroStack
+      et automatisée par une interface CLI personnalisée.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item">PLATEFORME <span>OpenStack MicroStack</span></div>
+      <div class="meta-item">HYPERVISEUR <span>VirtualBox 7.x</span></div>
+      <div class="meta-item">OS SERVEUR <span>Ubuntu 22.04 LTS</span></div>
+      <div class="meta-item">STATUT <span style="color:var(--green)">Fonctionnel</span></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1 — VUE D'ENSEMBLE -->
+  <div class="section" id="overview">
+    <span class="toc-marker" id="overview-anchor"></span>
+    <div class="section-number">01 — Introduction</div>
+    <h2>Vue d'ensemble du projet</h2>
+
+    <p>
+      Nébula Cloud est un projet de cloud privé conçu et déployé intégralement sur une
+      infrastructure locale. L'objectif central est de reproduire les fonctionnalités
+      essentielles des grands fournisseurs cloud publics (AWS, GCP, Azure) dans un
+      environnement maîtrisé, en couvrant les trois niveaux de service standardisés :
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Couche</th>
+          <th>Modèle</th>
+          <th>Implémentation</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Infrastructure as a Service</strong></td>
+          <td><span class="tag tag-blue">IaaS</span></td>
+          <td>Création et gestion de VMs OpenStack</td>
+          <td><span class="tag tag-green">Déployé</span></td>
+        </tr>
+        <tr>
+          <td><strong>Platform as a Service</strong></td>
+          <td><span class="tag tag-purple">PaaS</span></td>
+          <td>Environnements Docker dans les VMs</td>
+          <td><span class="tag tag-green">Déployé</span></td>
+        </tr>
+        <tr>
+          <td><strong>Software as a Service</strong></td>
+          <td><span class="tag tag-orange">SaaS</span></td>
+          <td>Applications conteneurisées via Nginx</td>
+          <td><span class="tag tag-green">Déployé</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      La plateforme s'appuie sur OpenStack dans sa déclinaison <strong>MicroStack</strong>,
+      distribuée via Snap, qui permet un déploiement tout-en-un adapté aux ressources
+      matérielles contraintes d'un environnement de développement mono-nœud.
+    </p>
+
+    <div class="callout success">
+      <p><strong>Portée du document :</strong> Ce document constitue un guide de reproduction
+      complet. Il couvre l'installation système, la configuration réseau, le déploiement
+      des services et l'utilisation de la CLI nebcloud.</p>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2 — ARCHITECTURE -->
+  <div class="section" id="architecture">
+    <span class="toc-marker"></span>
+    <div class="section-number">02 — Architecture</div>
+    <h2>Architecture physique et réseau</h2>
+
+    <p>
+      L'infrastructure repose sur une machine hôte Windows faisant tourner VirtualBox,
+      au sein duquel est hébergée la VM serveur OpenStack. Deux interfaces réseau distinctes
+      sont configurées sur cette VM pour répondre à deux besoins différents.
+    </p>
+
+    <h3>Schéma d'architecture général</h3>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;font-family:'IBM Plex Mono',monospace;">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4f8ef7"/>
+          </marker>
+          <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#34d399"/>
+          </marker>
+          <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#fb923c"/>
+          </marker>
+        </defs>
+
+        <!-- Machine hôte Windows -->
+        <rect x="10" y="10" width="800" height="520" rx="8" fill="none" stroke="#1e2740" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="26" y="32" fill="#64748b" font-size="10" font-weight="600" letter-spacing="1">MACHINE HÔTE — Windows 11  |  12 Go RAM  |  512 Go SSD</text>
+
+        <!-- VirtualBox container -->
+        <rect x="30" y="45" width="760" height="470" rx="6" fill="none" stroke="#2a3550" stroke-width="1.5"/>
+        <text x="46" y="65" fill="#4f8ef7" font-size="9.5" font-weight="600" letter-spacing="1">VIRTUALBOX 7.x</text>
+
+        <!-- VM OpenStack Server box -->
+        <rect x="50" y="80" width="480" height="420" rx="5" fill="#0f1420" stroke="#2a3550" stroke-width="1"/>
+        <text x="66" y="102" fill="#7eb8ff" font-size="9" font-weight="600" letter-spacing="1">VM SERVEUR OPENSTACK — Ubuntu 22.04  |  8.6 Go RAM  |  100 Go  |  6–8 vCPU</text>
+
+        <!-- NIC NAT -->
+        <rect x="70" y="115" width="170" height="46" rx="3" fill="#141928" stroke="#1e2740" stroke-width="1"/>
+        <text x="85" y="134" fill="#94a3b8" font-size="8.5" font-weight="600">NIC 1 — NAT</text>
+        <text x="85" y="150" fill="#64748b" font-size="8">enp0s3 · DHCP VirtualBox</text>
+
+        <!-- NIC Host-Only -->
+        <rect x="270" y="115" width="200" height="46" rx="3" fill="#141928" stroke="#4f8ef7" stroke-width="1"/>
+        <text x="285" y="134" fill="#7eb8ff" font-size="8.5" font-weight="600">NIC 2 — Host-Only</text>
+        <text x="285" y="150" fill="#4f8ef7" font-size="8">192.168.56.102 (fixe)</text>
+
+        <!-- OpenStack internals -->
+        <rect x="70" y="178" width="440" height="300" rx="4" fill="#0a0e17" stroke="#1e2740" stroke-width="1"/>
+        <text x="86" y="198" fill="#a78bfa" font-size="9" font-weight="600" letter-spacing="1">OPENSTACK MICROSTACK</text>
+
+        <!-- Router OpenStack -->
+        <rect x="90" y="210" width="130" height="38" rx="3" fill="#141928" stroke="#2a3550" stroke-width="1"/>
+        <text x="105" y="225" fill="#94a3b8" font-size="8" font-weight="600">ROUTER OPENSTACK</text>
+        <text x="105" y="239" fill="#64748b" font-size="7.5">172.16.1.1 (gateway)</text>
+
+        <!-- External Network -->
+        <rect x="250" y="210" width="230" height="38" rx="3" fill="#141928" stroke="#fb923c" stroke-width="1"/>
+        <text x="265" y="225" fill="#fb923c" font-size="8" font-weight="600">RESEAU EXTERNE — external</text>
+        <text x="265" y="239" fill="#64748b" font-size="7.5">10.20.20.0/24  ·  br-ex</text>
+
+        <!-- Internal Network -->
+        <rect x="90" y="270" width="380" height="38" rx="3" fill="#141928" stroke="#34d399" stroke-width="1"/>
+        <text x="105" y="285" fill="#34d399" font-size="8" font-weight="600">RESEAU INTERNE — internal</text>
+        <text x="105" y="299" fill="#64748b" font-size="7.5">172.16.1.0/24  ·  DHCP  ·  Subnet privé VMs</text>
+
+        <!-- VM 1 -->
+        <rect x="90" y="330" width="175" height="120" rx="3" fill="#0f1420" stroke="#34d399" stroke-width="1"/>
+        <text x="106" y="350" fill="#34d399" font-size="8.5" font-weight="600">VM CLIENTE (IaaS)</text>
+        <text x="106" y="366" fill="#64748b" font-size="7.5">172.16.1.x + FIP 10.20.20.x</text>
+        <rect x="106" y="376" width="140" height="22" rx="2" fill="#141928" stroke="#1e2740"/>
+        <text x="114" y="390" fill="#a78bfa" font-size="7.5">Docker  ·  PaaS</text>
+        <rect x="106" y="404" width="140" height="22" rx="2" fill="#141928" stroke="#1e2740"/>
+        <text x="114" y="418" fill="#fb923c" font-size="7.5">Nginx :8080  ·  SaaS</text>
+
+        <!-- VM 2 -->
+        <rect x="295" y="330" width="175" height="120" rx="3" fill="#0f1420" stroke="#2a3550" stroke-width="1" stroke-dasharray="4,2"/>
+        <text x="311" y="350" fill="#64748b" font-size="8.5" font-weight="600">VM PLATEFORME (PaaS)</text>
+        <text x="311" y="366" fill="#64748b" font-size="7.5">172.16.1.x + FIP 10.20.20.x</text>
+        <rect x="311" y="376" width="140" height="22" rx="2" fill="#141928" stroke="#1e2740"/>
+        <text x="319" y="390" fill="#64748b" font-size="7.5">Docker · n8n · python3 · jdk</text>
+        <text x="335" y="418" fill="#64748b" font-size="7">(optionnelle)</text>
+
+        <!-- Fleches internes -->
+        <!-- Router → Internal -->
+        <line x1="155" y1="248" x2="155" y2="268" stroke="#34d399" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <!-- Router → External -->
+        <line x1="250" y1="229" x2="222" y2="229" stroke="#fb923c" stroke-width="1.2" marker-end="url(#arr3)"/>
+        <!-- Internal → VM1 -->
+        <line x1="180" y1="308" x2="180" y2="328" stroke="#34d399" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <!-- Internal → VM2 -->
+        <line x1="384" y1="308" x2="384" y2="328" stroke="#34d399" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr2)"/>
+
+        <!-- PC hôte box -->
+        <rect x="560" y="80" width="210" height="120" rx="5" fill="#0f1420" stroke="#4f8ef7" stroke-width="1"/>
+        <text x="576" y="102" fill="#7eb8ff" font-size="9" font-weight="600">PC HÔTE</text>
+        <text x="576" y="120" fill="#64748b" font-size="8">Navigateur / Terminal</text>
+        <rect x="576" y="132" width="176" height="24" rx="2" fill="#141928" stroke="#1e2740"/>
+        <text x="588" y="148" fill="#4f8ef7" font-size="8">http://192.168.56.102:8080</text>
+        <rect x="576" y="162" width="176" height="24" rx="2" fill="#141928" stroke="#1e2740"/>
+        <text x="588" y="178" fill="#4f8ef7" font-size="8">nebcloud &lt;commande&gt;</text>
+
+        <!-- Internet box -->
+        <rect x="560" y="230" width="210" height="60" rx="5" fill="#0f1420" stroke="#fb923c" stroke-width="1"/>
+        <text x="576" y="255" fill="#fb923c" font-size="9" font-weight="600">INTERNET</text>
+        <text x="576" y="272" fill="#64748b" font-size="8">apt · docker pull · DNS</text>
+
+        <!-- Fleche Host-Only → PC hôte -->
+        <line x1="540" y1="138" x2="558" y2="138" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="543" y="132" fill="#4f8ef7" font-size="7">Host-Only</text>
+
+        <!-- Fleche NAT → Internet -->
+        <line x1="240" y1="138" x2="560" y2="255" stroke="#fb923c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr3)"/>
+        <text x="395" y="195" fill="#fb923c" font-size="7" transform="rotate(-18,395,195)">NAT → internet</text>
+
+        <!-- Legende -->
+        <rect x="560" y="320" width="210" height="140" rx="4" fill="#0a0e17" stroke="#1e2740" stroke-width="1"/>
+        <text x="576" y="340" fill="#94a3b8" font-size="8.5" font-weight="600" letter-spacing="1">LÉGENDE</text>
+        <line x1="576" y1="358" x2="600" y2="358" stroke="#4f8ef7" stroke-width="1.5"/>
+        <text x="608" y="362" fill="#64748b" font-size="8">Réseau Host-Only</text>
+        <line x1="576" y1="378" x2="600" y2="378" stroke="#34d399" stroke-width="1.5"/>
+        <text x="608" y="382" fill="#64748b" font-size="8">Réseau interne OpenStack</text>
+        <line x1="576" y1="398" x2="600" y2="398" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="608" y="402" fill="#64748b" font-size="8">Réseau externe / NAT</text>
+        <line x1="576" y1="418" x2="600" y2="418" stroke="#2a3550" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="608" y="422" fill="#64748b" font-size="8">VM optionnelle</text>
+        <text x="576" y="448" fill="#64748b" font-size="7.5">FIP = Floating IP (10.20.20.x)</text>
+      </svg>
+    </div>
+
+    <h3>Justification des choix réseau</h3>
+
+    <h4>Interface NAT (enp0s3)</h4>
+    <p>
+      La première interface est configurée en mode <strong>NAT VirtualBox</strong>. Ce choix garantit
+      que le serveur OpenStack conserve un accès internet stable quel que soit le réseau
+      physique de la machine hôte. En mode Bridge, tout changement d'adresse IP DHCP
+      (changement de réseau WiFi, reconnexion) invaliderait la configuration interne
+      d'OpenStack qui lie ses services à l'IP de démarrage, nécessitant une réinitialisation complète.
+    </p>
+
+    <h4>Interface Host-Only (192.168.56.102)</h4>
+    <p>
+      La seconde interface en mode <strong>Host-Only</strong> fournit une adresse IP stable et
+      isolée, accessible uniquement depuis la machine hôte. Elle sert de point d'entrée
+      pour les opérations d'administration (SSH, tests HTTP) sans dépendre de l'état
+      du réseau extérieur.
+    </p>
+
+    <div class="callout warn">
+      <p><strong>Limitation de sécurité :</strong> Dans cette configuration, le cloud n'est
+      accessible qu'à partir de la machine hôte physique. Toute machine extérieure
+      au réseau Host-Only ne peut atteindre les services. Cette contrainte est documentée
+      dans la section <em>Évolutions futures</em>.</p>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3 — MATERIEL -->
+  <div class="section" id="materiel">
+    <span class="toc-marker"></span>
+    <div class="section-number">03 — Configuration</div>
+    <h2>Configuration matérielle</h2>
+
+    <table>
+      <thead>
+        <tr><th>Composant</th><th>Machine hôte</th><th>VM Serveur OpenStack</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>RAM</td><td>12 Go</td><td>8.6 Go (allouée)</td></tr>
+        <tr><td>Stockage</td><td>512 Go SSD</td><td>100 Go (disque virtuel)</td></tr>
+        <tr><td>CPU</td><td>—</td><td>6 à 8 vCores</td></tr>
+        <tr><td>OS</td><td>Windows 11</td><td>Ubuntu 22.04 LTS</td></tr>
+        <tr><td>Réseau</td><td>WiFi / Ethernet physique</td><td>NAT + Host-Only (VirtualBox)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ SECTION 4 — OUTILS -->
+  <div class="section" id="outils">
+    <span class="toc-marker"></span>
+    <div class="section-number">04 — Technologies</div>
+    <h2>Outils et technologies utilisés</h2>
+
+    <div class="tools-grid">
+      <div class="tool-card"><strong>OpenStack</strong>MicroStack (Snap)<div class="tool-ver">--beta --classic</div></div>
+      <div class="tool-card"><strong>VirtualBox</strong>Hyperviseur<div class="tool-ver">v7.x</div></div>
+      <div class="tool-card"><strong>Ubuntu</strong>Serveur OpenStack<div class="tool-ver">22.04 LTS</div></div>
+      <div class="tool-card"><strong>Docker</strong>Conteneurisation<div class="tool-ver">26.x</div></div>
+      <div class="tool-card"><strong>Nginx</strong>Serveur web SaaS<div class="tool-ver">latest</div></div>
+      <div class="tool-card"><strong>Bash</strong>Scripts d'automatisation<div class="tool-ver">5.x</div></div>
+      <div class="tool-card"><strong>Batch (.bat)</strong>CLI Windows<div class="tool-ver">nebcloud</div></div>
+      <div class="tool-card"><strong>HTML/CSS/JS</strong>Interface SaaS<div class="tool-ver">Vanilla</div></div>
+      <div class="tool-card"><strong>cloud-init</strong>Config VMs<div class="tool-ver">user-data.yaml</div></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5 — OPENSTACK -->
+  <div class="section" id="openstack">
+    <span class="toc-marker"></span>
+    <div class="section-number">05 — IaaS Layer 1</div>
+    <h2>Installation et configuration d'OpenStack</h2>
+
+    <h3>Installation de MicroStack</h3>
+    <p>
+      MicroStack est la distribution OpenStack packagée sous forme de snap, conçue
+      pour un déploiement mono-nœud (all-in-one) combinant les rôles controller et compute.
+    </p>
+
+    <div class="pre-label">Installation via Snap</div>
+    <pre><code>sudo snap install microstack --classic --beta</code></pre>
+
+    <div class="pre-label">Initialisation du nœud (controller + compute)</div>
+    <pre><code>sudo microstack init --auto --control --compute</code></pre>
+
+    <div class="callout">
+      <p>L'option <code>--auto</code> configure automatiquement les services OpenStack
+      (Keystone, Nova, Neutron, Glance, Cinder). L'initialisation peut prendre
+      plusieurs minutes selon les ressources disponibles.</p>
+    </div>
+
+    <h3>Accès au tableau de bord Horizon</h3>
+    <p>
+      Une fois l'initialisation terminée, le tableau de bord OpenStack Horizon est
+      accessible via l'adresse IP du serveur depuis le navigateur de la machine hôte :
+    </p>
+
+    <div class="pre-label">URL d'accès (depuis la machine hôte)</div>
+    <pre><code>http://192.168.56.102</code></pre>
+
+    <table>
+      <thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead>
+      <tbody>
+        <tr><td>Nom d'utilisateur</td><td><code>admin</code></td></tr>
+        <tr><td>Mot de passe</td><td>Récupéré via la commande ci-dessous</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pre-label">Récupération du mot de passe admin</div>
+    <pre><code>sudo snap get microstack config.credentials.keystone-password</code></pre>
+
+    <h3>Image de base — Cirros (validation initiale)</h3>
+    <p>
+      Lors de la phase de validation initiale, l'image légère <strong>Cirros</strong>
+      a été utilisée pour vérifier le bon fonctionnement du cycle de vie des VMs
+      (création, démarrage, accès console). Cette image n'étant pas présente par
+      défaut dans MicroStack, elle a été importée manuellement dans Glance.
+    </p>
+
+    <h3>Image de production — Ubuntu Focal Cloud</h3>
+    <p>
+      Pour les VMs de production (IaaS, PaaS, SaaS), l'image
+      <code>ubuntu-focal-server-cloudimg-amd64.img</code> a été importée dans Glance.
+      Cette image est compatible avec <strong>cloud-init</strong>, ce qui permet
+      l'injection de configuration au démarrage via un fichier <code>user-data.yaml</code>.
+    </p>
+
+    <div class="pre-label">Import d'image dans Glance (depuis le serveur OpenStack)</div>
+    <pre><code>microstack.openstack image create \
+  --file ubuntu-focal-server-cloudimg-amd64.img \
+  --disk-format qcow2 \
+  --container-format bare \
+  --public \
+  ubuntu-f</code></pre>
+  </div>
+
+  <!-- ══ SECTION 6 — RESEAU -->
+  <div class="section" id="reseau">
+    <span class="toc-marker"></span>
+    <div class="section-number">06 — Configuration réseau</div>
+    <h2>Configuration réseau OpenStack</h2>
+
+    <p>
+      La configuration réseau par défaut de MicroStack a été laissée de côté au profit
+      d'une topologie personnalisée offrant isolation et contrôle de l'accès.
+    </p>
+
+    <h3>Topologie réseau retenue</h3>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;font-family:'IBM Plex Mono',monospace;">
+        <defs>
+          <marker id="a1" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+            <polygon points="0 0,7 2.5,0 5" fill="#4f8ef7"/>
+          </marker>
+        </defs>
+        <!-- Internet -->
+        <rect x="10" y="75" width="100" height="50" rx="4" fill="#0f1420" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="30" y="97" fill="#fb923c" font-size="9" font-weight="600">INTERNET</text>
+        <text x="18" y="113" fill="#64748b" font-size="7.5">NAT VirtualBox</text>
+
+        <!-- Arrow -->
+        <line x1="112" y1="100" x2="148" y2="100" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a1)"/>
+
+        <!-- Router -->
+        <rect x="150" y="75" width="110" height="50" rx="4" fill="#0f1420" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="165" y="97" fill="#a78bfa" font-size="9" font-weight="600">ROUTER</text>
+        <text x="158" y="113" fill="#64748b" font-size="7.5">OpenStack default</text>
+
+        <!-- Arrow to external -->
+        <line x1="262" y1="100" x2="298" y2="100" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a1)"/>
+
+        <!-- External net -->
+        <rect x="300" y="55" width="140" height="90" rx="4" fill="#0f1420" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="318" y="80" fill="#fb923c" font-size="9" font-weight="600">RESEAU EXTERNE</text>
+        <text x="312" y="96" fill="#64748b" font-size="7.5">external</text>
+        <text x="312" y="111" fill="#64748b" font-size="7.5">10.20.20.0/24</text>
+        <text x="312" y="127" fill="#64748b" font-size="7.5">Floating IPs</text>
+
+        <!-- Arrow to internal -->
+        <line x1="442" y1="100" x2="478" y2="100" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a1)"/>
+
+        <!-- Internal net -->
+        <rect x="480" y="55" width="200" height="90" rx="4" fill="#0f1420" stroke="#34d399" stroke-width="1.5"/>
+        <text x="498" y="80" fill="#34d399" font-size="9" font-weight="600">RESEAU INTERNE</text>
+        <text x="492" y="96" fill="#64748b" font-size="7.5">internal</text>
+        <text x="492" y="111" fill="#64748b" font-size="7.5">172.16.1.0/24</text>
+        <text x="492" y="127" fill="#64748b" font-size="7.5">VMs privées (DHCP)</text>
+
+        <!-- Labels bottom -->
+        <text x="10" y="155" fill="#64748b" font-size="7.5">La VM OpenStack accède</text>
+        <text x="10" y="168" fill="#64748b" font-size="7.5">à internet via NIC NAT</text>
+        <text x="300" y="155" fill="#fb923c" font-size="7.5">Pont entre VMs internes</text>
+        <text x="300" y="168" fill="#fb923c" font-size="7.5">et VM OpenStack</text>
+        <text x="480" y="155" fill="#34d399" font-size="7.5">Réseau isolé des VMs</text>
+        <text x="480" y="168" fill="#34d399" font-size="7.5">non accessible directement</text>
+      </svg>
+    </div>
+
+    <h3>Création du réseau interne</h3>
+    <div class="pre-label">Réseau privé des VMs</div>
+    <pre><code>microstack.openstack network create internal
+
+microstack.openstack subnet create \
+  --network internal \
+  --subnet-range 172.16.1.0/24 \
+  --dns-nameserver 8.8.8.8 \
+  internal-subnet</code></pre>
+
+    <h3>Liaison au routeur par défaut</h3>
+    <div class="pre-label">Rattachement du sous-réseau interne au routeur</div>
+    <pre><code>microstack.openstack router add subnet router1 internal-subnet</code></pre>
+
+    <h3>Réseau externe (Floating IPs)</h3>
+    <div class="pre-label">Réseau de pont vers la VM OpenStack</div>
+    <pre><code>microstack.openstack network create \
+  --external \
+  --provider-physical-network physnet1 \
+  --provider-network-type flat \
+  external
+
+microstack.openstack subnet create \
+  --network external \
+  --subnet-range 10.20.20.0/24 \
+  --no-dhcp \
+  external-subnet</code></pre>
+
+    <h3>Configuration cloud-init (user-data)</h3>
+    <p>
+      Par défaut, OpenStack recommande l'authentification par clé SSH. Pour simplifier
+      la gestion dans ce contexte de développement, un fichier <code>user-data.yaml</code>
+      injecté via cloud-init définit le mot de passe des VMs à la création.
+    </p>
+
+    <div class="pre-label">/var/snap/microstack/common/user-data.yaml</div>
+    <pre><code>#cloud-config
+password: ubuntu
+chpasswd: { expire: False }
+ssh_pwauth: True</code></pre>
+
+    <h3>NAT internet pour les VMs (sur le serveur OpenStack)</h3>
+    <p>
+      Les VMs du réseau interne n'ont pas accès à internet par défaut. La résolution
+      DNS et l'accès aux dépôts apt nécessitent les deux configurations suivantes,
+      appliquées sur la VM serveur OpenStack :
+    </p>
+
+    <div class="pre-label">1 — Activer le forwarding IP et le NAT (sur marc-server)</div>
+    <pre><code>sudo sysctl -w net.ipv4.ip_forward=1
+
+sudo iptables -t nat -A POSTROUTING -s 10.20.20.0/24 -j MASQUERADE
+sudo iptables -A FORWARD -s 10.20.20.0/24 -j ACCEPT
+sudo iptables -A FORWARD -d 10.20.20.0/24 \
+  -m state --state RELATED,ESTABLISHED -j ACCEPT</code></pre>
+
+    <div class="pre-label">2 — Correction DNS dans la VM cliente</div>
+    <pre><code>echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf
+echo "nameserver 8.8.8.8" | sudo tee -a /etc/resolv.conf</code></pre>
+  </div>
+
+  <!-- ══ SECTION 7 — IAAS -->
+  <div class="section" id="iaas">
+    <span class="toc-marker"></span>
+    <div class="section-number">07 — IaaS</div>
+    <h2>IaaS — Infrastructure as a Service</h2>
+
+    <p>
+      Le niveau IaaS correspond à la mise à disposition de machines virtuelles configurables
+      à la demande. Dans Nébula Cloud, cela se traduit par la création d'une VM Ubuntu
+      via OpenStack avec les paramètres définis par l'utilisateur.
+    </p>
+
+    <h3>Création d'un flavor (profil matériel)</h3>
+    <div class="pre-label">Exemple — flavor "small"</div>
+    <pre><code>microstack.openstack flavor create \
+  --ram 1024 \
+  --disk 10 \
+  --vcpus 1 \
+  small</code></pre>
+
+    <h3>Création et démarrage d'une VM</h3>
+    <div class="pre-label">Création de la VM IaaS</div>
+    <pre><code>microstack.openstack server create \
+  --flavor small \
+  --image ubuntu-f \
+  --network internal \
+  --security-group &lt;security-group-id&gt; \
+  --config-drive true \
+  --user-data /var/snap/microstack/common/user-data.yaml \
+  iaas-vm01</code></pre>
+
+    <h3>Attribution d'une Floating IP</h3>
+    <div class="pre-label">Création et association de la Floating IP</div>
+    <pre><code># Créer une Floating IP depuis le pool externe
+FLOATING_IP=$(microstack.openstack floating ip create external \
+  -f value -c floating_ip_address)
+
+# Associer à la VM
+microstack.openstack server add floating ip iaas-vm01 $FLOATING_IP</code></pre>
+
+    <h3>Connexion SSH à la VM</h3>
+    <div class="pre-label">Connexion depuis le serveur OpenStack</div>
+    <pre><code>ssh ubuntu@$FLOATING_IP
+# mot de passe : ubuntu (défini via user-data)</code></pre>
+
+    <div class="callout success">
+      <p><strong>Validation IaaS :</strong> La connexion SSH réussie à la VM via sa Floating IP
+      confirme que la couche IaaS est opérationnelle. La VM est isolée dans le réseau
+      interne et accessible uniquement via le réseau externe OpenStack (10.20.20.x).</p>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 8 — PAAS -->
+  <div class="section" id="paas">
+    <span class="toc-marker"></span>
+    <div class="section-number">08 — PaaS</div>
+    <h2>PaaS — Platform as a Service</h2>
+
+    <p>
+      La couche PaaS consiste à installer dans la VM IaaS les environnements d'exécution
+      nécessaires aux applications du client. Dans ce projet, Docker constitue le runtime
+      de base, complété par les dépendances spécifiées dans le fichier YAML de configuration.
+    </p>
+
+    <h3>Installation de Docker</h3>
+    <div class="pre-label">Installation dans la VM (après correction DNS)</div>
+    <pre><code>sudo apt-get update -y
+sudo apt-get install -y docker.io
+sudo systemctl enable docker
+sudo systemctl start docker</code></pre>
+
+    <h3>Validation — Déploiement de Portainer</h3>
+    <p>
+      Pour valider l'accessibilité des interfaces web des conteneurs depuis la machine hôte,
+      Portainer (interface d'administration Docker) a été déployée. L'accès initial
+      échouait car le port du conteneur n'était pas routé hors du réseau OpenStack.
+    </p>
+
+    <div class="pre-label">Lancement de Portainer</div>
+    <pre><code>sudo docker run -d \
+  --name portainer \
+  -p 9000:9000 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  portainer/portainer-ce</code></pre>
+
+    <div class="pre-label">Règle de routage du port 9000 (sur marc-server)</div>
+    <pre><code>sudo iptables -t nat -A PREROUTING -p tcp --dport 9000 \
+  -j DNAT --to-destination &lt;FLOATING_IP&gt;:9000
+sudo iptables -A FORWARD -p tcp -d &lt;FLOATING_IP&gt; --dport 9000 -j ACCEPT</code></pre>
+
+    <div class="pre-label">Accès depuis la machine hôte</div>
+    <pre><code>http://192.168.56.102:9000</code></pre>
+
+    <div class="callout success">
+      <p><strong>Validation PaaS :</strong> L'interface Portainer accessible depuis le navigateur
+      de la machine hôte confirme que le routage NAT depuis la VM OpenStack vers les
+      conteneurs internes est fonctionnel.</p>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 9 — SAAS -->
+  <div class="section" id="saas">
+    <span class="toc-marker"></span>
+    <div class="section-number">09 — SaaS</div>
+    <h2>SaaS — Software as a Service</h2>
+
+    <p>
+      La couche SaaS correspond au déploiement d'une application web conteneurisée,
+      servie via Nginx, accessible depuis la machine hôte. L'application déployée
+      est le site vitrine de Nébula Cloud présentant les fonctionnalités de la plateforme.
+    </p>
+
+    <h3>Transfert des fichiers applicatifs</h3>
+    <div class="pre-label">Copie depuis Windows → marc-server → VM</div>
+    <pre><code># Étape 1 : PC Windows → Serveur OpenStack
+scp -r ./index.html ./css ./js marc-server@192.168.56.102:/tmp/site/
+
+# Étape 2 : Serveur OpenStack → VM interne
+scp -r /tmp/site/* ubuntu@&lt;FLOATING_IP&gt;:/tmp/site/</code></pre>
+
+    <h3>Déploiement via conteneur Nginx</h3>
+    <div class="pre-label">Lancement du conteneur SaaS</div>
+    <pre><code>sudo docker run -d \
+  --name saas_nginx \
+  -p 8080:80 \
+  -v /tmp/site:/usr/share/nginx/html:ro \
+  nginx</code></pre>
+
+    <h3>Routage du port applicatif</h3>
+    <div class="pre-label">Exposition vers la machine hôte (sur marc-server)</div>
+    <pre><code>sudo sysctl -w net.ipv4.ip_forward=1
+
+sudo iptables -t nat -A PREROUTING -p tcp --dport 8080 \
+  -j DNAT --to-destination &lt;FLOATING_IP&gt;:8080
+sudo iptables -A FORWARD -p tcp -d &lt;FLOATING_IP&gt; --dport 8080 -j ACCEPT
+sudo iptables -t nat -A POSTROUTING -j MASQUERADE</code></pre>
+
+    <div class="pre-label">Accès depuis la machine hôte</div>
+    <pre><code>http://192.168.56.102:8080</code></pre>
+
+    <div class="callout success">
+      <p><strong>Validation SaaS :</strong> Le site web de Nébula Cloud accessible à
+      <code>http://192.168.56.102:8080</code> confirme le bon fonctionnement de la
+      chaîne complète : VM → Docker → Nginx → NAT → machine hôte.</p>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 10 — YAML -->
+  <div class="section" id="yaml">
+    <span class="toc-marker"></span>
+    <div class="section-number">10 — Automatisation</div>
+    <h2>Format des fichiers de configuration YAML</h2>
+
+    <p>
+      Chaque service est décrit par un fichier YAML placé dans le répertoire
+      <code>infra/</code> du projet. Ce fichier est lu par le script Bash correspondant
+      pour paramétrer le déploiement.
+    </p>
+
+    <h3>IaaS — server.yml</h3>
+    <div class="pre-label">infra/server.yml</div>
+    <pre><code>vm:
+  name: iaas-vm
+  image: ubuntu-f
+  flavor: small</code></pre>
+
+    <h3>PaaS — provision.yml</h3>
+    <div class="pre-label">infra/provision.yml</div>
+    <pre><code>vm:
+  name: paas-vm
+  image: ubuntu-f
+  flavor: small
+
+dependencies:
+  - docker
+  - python3
+  - jdk
+  - n8n</code></pre>
+
+    <h3>SaaS — saas_vm.yml (configuration complète)</h3>
+    <div class="pre-label">infra/saas_vm.yml</div>
+    <pre><code>vm:
+  name: nebula-cloud-vm
+  image: ubuntu-f
+  flavor: small
+  network: internal
+  external_network: external
+  security_group_id: 482ff8c3-3b4f-4663-80fd-4b79be4094a6
+
+cloud_init:
+  config_drive: true
+  user_data: /var/snap/microstack/common/user-data.yaml
+
+deployment:
+  user: ubuntu
+  container:
+    image: nginx
+    port: 80
+
+network:
+  external_subnet: 10.20.20.0/24
+  external_bridge: br-ex
+  internet_interface: enp0s3
+
+access:
+  hostonly_ip: 192.168.56.102
+  host_port: 8080
+  vm_port: 80
+
+boot:
+  initial_wait: 90
+  retry_interval: 10</code></pre>
+  </div>
+
+  <!-- ══ SECTION 11 — CLI -->
+  <div class="section" id="cli">
+    <span class="toc-marker"></span>
+    <div class="section-number">11 — CLI nebcloud</div>
+    <h2>Interface en ligne de commande — nebcloud</h2>
+
+    <p>
+      La CLI <strong>nebcloud</strong> est un fichier Batch Windows (<code>nebcloud.bat</code>)
+      enregistré dans le PATH système, qui dispatch les commandes vers les scripts Bash
+      correspondants via Git Bash. Elle constitue le point d'entrée unifié pour toutes
+      les opérations de gestion du cloud.
+    </p>
+
+    <h3>Commandes disponibles</h3>
+
+    <div class="cmd-table">
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud run deploy</div>
+        <div class="cmd-desc">Déploiement SaaS complet depuis le fichier <code>saas_vm.yml</code> présent dans le répertoire courant.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud run server</div>
+        <div class="cmd-desc">Création IaaS de la VM depuis <code>server.yml</code> — réseau, sécurité, démarrage.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud run platform</div>
+        <div class="cmd-desc">Provisioning PaaS depuis <code>provision.yml</code> — VM + installation des dépendances listées.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud ssh &lt;nomVm&gt;</div>
+        <div class="cmd-desc">Connexion SSH interactive à une VM via sa Floating IP, avec attente automatique du port 22.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud start &lt;nomVm&gt;</div>
+        <div class="cmd-desc">Démarrage d'une VM SHUTOFF avec attente de l'état ACTIVE.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud stop &lt;nomVm&gt;</div>
+        <div class="cmd-desc">Arrêt propre d'une VM avec attente de l'état SHUTOFF.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud delete &lt;nomVm&gt;</div>
+        <div class="cmd-desc">Suppression de la VM et libération automatique de sa Floating IP.</div>
+        <div class="cmd-status"><span class="tag tag-green">Implémenté</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud create-vm &lt;name&gt; &lt;image&gt; &lt;flavor&gt;</div>
+        <div class="cmd-desc">Création IaaS rapide sans fichier YAML, depuis n'importe quel répertoire.</div>
+        <div class="cmd-status"><span class="tag tag-orange">Partiel</span></div>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-name">nebcloud create-vm-from-yaml &lt;fichier.yml&gt;</div>
+        <div class="cmd-desc">Création depuis un fichier YAML dont le chemin est passé en argument.</div>
+        <div class="cmd-status"><span class="tag tag-orange">Partiel</span></div>
+      </div>
+    </div>
+
+    <h3>Installation de la CLI</h3>
+    <ol style="color:var(--text2); font-size:0.88rem; padding-left:1.4rem; line-height:2">
+      <li>Placer <code>nebcloud.bat</code> dans un répertoire de son choix (ex. <code>C:\tools\</code>)</li>
+      <li>Ajouter ce répertoire à la variable d'environnement <code>PATH</code> Windows</li>
+      <li>Ouvrir un nouveau terminal PowerShell ou CMD</li>
+      <li>Vérifier : <code>nebcloud</code> doit afficher l'aide</li>
+    </ol>
+  </div>
+
+  <!-- ══ SECTION 12 — SCRIPTS -->
+  <div class="section" id="scripts">
+    <span class="toc-marker"></span>
+    <div class="section-number">12 — Scripts</div>
+    <h2>Scripts Bash — Structure et rôles</h2>
+
+    <table>
+      <thead>
+        <tr><th>Fichier</th><th>Rôle</th><th>Commande associée</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>deploy.sh</code></td>
+          <td>Déploiement SaaS complet (VM + NAT + Docker + Nginx + transfert fichiers)</td>
+          <td><code>nebcloud run deploy</code></td>
+        </tr>
+        <tr>
+          <td><code>server.sh</code></td>
+          <td>Création IaaS (VM, Floating IP, attente ACTIVE, SSH)</td>
+          <td><code>nebcloud run server</code></td>
+        </tr>
+        <tr>
+          <td><code>platform.sh</code></td>
+          <td>Provisioning PaaS — lecture du YAML et installation dynamique des dépendances</td>
+          <td><code>nebcloud run platform</code></td>
+        </tr>
+        <tr>
+          <td><code>vm_action.sh</code></td>
+          <td>Actions sur les VMs existantes (ssh / start / stop / delete)</td>
+          <td><code>nebcloud ssh|start|stop|delete</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Fonctionnalités communes à tous les scripts</h3>
+
+    <ul style="color:var(--text2); font-size:0.88rem; padding-left:1.4rem; line-height:2.2">
+      <li>Copie automatique de la clé SSH publique vers marc-server (une seule fois)</li>
+      <li>Vérification et configuration automatique de <code>sudo NOPASSWD</code></li>
+      <li>Vérification de l'existence de la VM avant toute opération</li>
+      <li>Récupération de la Floating IP <code>10.20.20.x</code> (réseau externe uniquement)</li>
+      <li>Barre de progression pour les attentes de stabilisation</li>
+      <li>Idempotence des règles iptables (vérification avant ajout)</li>
+    </ul>
+  </div>
+
+  <!-- ══ SECTION 13 — LIMITES -->
+  <div class="section" id="limites">
+    <span class="toc-marker"></span>
+    <div class="section-number">13 — Sécurité & Limites</div>
+    <h2>Limites et considérations de sécurité</h2>
+
+    <div class="callout warn">
+      <p><strong>Accès restreint à la machine hôte :</strong> L'ensemble de l'infrastructure
+      (Horizon, VMs, services déployés) n'est accessible qu'à partir de la machine physique
+      hébergeant VirtualBox, via le réseau Host-Only <code>192.168.56.0/24</code>.
+      Aucune machine extérieure ne peut joindre les services dans l'état actuel.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>Point</th><th>État actuel</th><th>Impact</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Accès réseau</td>
+          <td>Host-Only uniquement</td>
+          <td>Usage mono-poste uniquement</td>
+        </tr>
+        <tr>
+          <td>Authentification VMs</td>
+          <td>Mot de passe partagé via user-data</td>
+          <td>À remplacer par clés SSH en production</td>
+        </tr>
+        <tr>
+          <td>Règles iptables</td>
+          <td>Non persistantes au reboot</td>
+          <td>Nécessite <code>iptables-persistent</code></td>
+        </tr>
+        <tr>
+          <td>NOPASSWD sudo</td>
+          <td>Configuré sur marc-server</td>
+          <td>Acceptable en dev, à restreindre en prod</td>
+        </tr>
+        <tr>
+          <td>TLS / HTTPS</td>
+          <td>Non configuré</td>
+          <td>Communications en clair</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Persistance des règles iptables</h3>
+    <div class="pre-label">Rendre les règles persistantes au redémarrage</div>
+    <pre><code>sudo apt install -y iptables-persistent
+sudo netfilter-persistent save</code></pre>
+  </div>
+
+  <!-- ══ SECTION 14 — AVENIR -->
+  <div class="section" id="avenir">
+    <span class="toc-marker"></span>
+    <div class="section-number">14 — Perspectives</div>
+    <h2>Évolutions futures</h2>
+
+    <p>
+      Ce projet constitue une première itération fonctionnelle. Les axes d'amélioration
+      identifiés pour une version de production sont les suivants :
+    </p>
+
+    <table>
+      <thead><tr><th>Fonctionnalité</th><th>Description</th><th>Priorité</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Interface web d'administration</td>
+          <td>Dashboard interactif (React) pour créer/gérer VMs en un clic, similaire aux consoles AWS/GCP</td>
+          <td><span class="tag tag-blue">Haute</span></td>
+        </tr>
+        <tr>
+          <td>Accès multi-postes</td>
+          <td>Remplacement du Host-Only par un réseau Bridge ou VPN pour accès depuis d'autres machines</td>
+          <td><span class="tag tag-blue">Haute</span></td>
+        </tr>
+        <tr>
+          <td>nebcloud create-vm (sans YAML)</td>
+          <td>Finalisation des commandes de création rapide depuis n'importe quel répertoire</td>
+          <td><span class="tag tag-orange">Moyenne</span></td>
+        </tr>
+        <tr>
+          <td>TLS / HTTPS</td>
+          <td>Certificats Let's Encrypt ou auto-signés pour sécuriser les communications</td>
+          <td><span class="tag tag-orange">Moyenne</span></td>
+        </tr>
+        <tr>
+          <td>Multi-nœud OpenStack</td>
+          <td>Séparation des rôles Controller / Compute sur plusieurs VMs</td>
+          <td><span class="tag tag-purple">Future</span></td>
+        </tr>
+        <tr>
+          <td>Authentification SSH par clés</td>
+          <td>Remplacement du mot de passe partagé par injection de clés via cloud-init</td>
+          <td><span class="tag tag-orange">Moyenne</span></td>
+        </tr>
+        <tr>
+          <td>Monitoring</td>
+          <td>Intégration Prometheus + Grafana pour métriques VMs et conteneurs</td>
+          <td><span class="tag tag-purple">Future</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="margin-top:2rem">
+      <p>
+        <strong>Vision produit :</strong> L'objectif final de Nébula Cloud est de proposer
+        une plateforme cloud privée aussi intuitive que les grands fournisseurs publics,
+        avec des déploiements déclenchables en un clic depuis une interface web,
+        et une CLI complète pour les utilisateurs avancés — le tout auto-hébergé
+        et entièrement maîtrisé par l'équipe.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
